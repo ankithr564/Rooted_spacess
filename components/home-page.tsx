@@ -1,0 +1,127 @@
+'use client'
+
+import { useState } from 'react'
+import Link from 'next/link'
+import { ArrowDown, ArrowRight, MoveUpRight } from 'lucide-react'
+import { Reveal } from '@/components/reveal'
+import { Eyebrow, SiteShell } from '@/components/site-chrome'
+import { useSiteStore } from '@/lib/use-site-store'
+
+export function HomePage() {
+  const { content } = useSiteStore()
+  const [openStep, setOpenStep] = useState<string | null>(content.processSteps[0]?.id ?? null)
+  const roadmapRows = Array.from({ length: Math.ceil(content.processSteps.length / 5) }, (_, row) =>
+    content.processSteps.slice(row * 5, row * 5 + 5)
+  )
+  const stats = content.stats?.length
+    ? content.stats
+    : [
+        { id: 'completed', value: content.completedProjects, label: 'Completed projects' },
+        { id: 'established', value: content.established, label: 'Studio established' },
+        { id: 'experience', value: content.yearsExperience, label: 'Years combined experience' },
+        { id: 'factory', value: content.factoryLabel, label: 'Factory manufacturing' },
+      ]
+
+  return (
+    <SiteShell>
+      {/* Hero */}
+      <section className="hero">
+        <div
+          className="hero-image"
+          style={{ backgroundImage: 'url(/catalogue/green-living-plants.jpg)' }}
+        />
+        <div className="hero-shade" />
+        <div className="hero-content">
+          <Eyebrow light>BENGALURU · EST. {content.established}</Eyebrow>
+          <h1>
+            {content.headline}
+            <br />
+            <em>{content.headlineEmphasis}</em>
+          </h1>
+          <p>{content.description}</p>
+          <div className="hero-actions">
+            <Link className="button button-ivory" href="/our-work">
+              Explore our work <ArrowRight size={16} />
+            </Link>
+            <Link className="text-link light-link" href="/contact">
+              Book a consultation <MoveUpRight size={15} />
+            </Link>
+          </div>
+        </div>
+        <div className="hero-caption">
+          <span>DESIGN CATALOGUE · 2026–27</span>
+          <span>Homes with roots, designed to breathe</span>
+        </div>
+        <a className="scroll-cue" href="#highlights" aria-label="Scroll to explore">
+          <ArrowDown size={16} />
+        </a>
+        <div className="hero-side-note">THOUGHTFUL BY NATURE</div>
+      </section>
+
+      {/* Studio Highlights / Stats Strip */}
+      <section className="home-stats-section" id="highlights">
+        <div className="home-stats-grid">
+          {stats.map((stat, i) => (
+            <Reveal key={stat.id} delay={i * 80} className="home-stat-card">
+              <b>{stat.value}</b>
+              <span>{stat.label}</span>
+            </Reveal>
+          ))}
+        </div>
+      </section>
+
+      {/* Our Process — kept on Home Page as requested */}
+      <section className="process-section section-pad" id="process">
+        <Reveal className="process-heading">
+          <Eyebrow>OUR PROCESS · HOW WE WORK</Eyebrow>
+          <h2>
+            From the first call{' '}
+            <br />
+            to the <em>final key.</em>
+          </h2>
+          <p>
+            Follow your home from the first measurements to handover. Select a step to see what happens.
+          </p>
+          <Link className="text-link" href="/contact">
+            Start a conversation <ArrowRight size={15} />
+          </Link>
+        </Reveal>
+        <div className="roadmap">
+          {roadmapRows.map((row, rowIndex) => (
+            <ol className="roadmap-row" key={row[0].id} start={rowIndex * 5 + 1}>
+              {row.map((step, i) => {
+                const active = openStep === step.id
+                return (
+                  <li key={step.id} className={active ? 'milestone is-open' : 'milestone'}>
+                    <h3>
+                      <button type="button" aria-expanded={active} aria-controls={`detail-${step.id}`}
+                        onClick={() => setOpenStep(active ? null : step.id)}>
+                        <span className="milestone-pin">{String(rowIndex * 5 + i + 1).padStart(2, '0')}</span>
+                        <span>{step.title}</span>
+                      </button>
+                    </h3>
+                    <div id={`detail-${step.id}`} className="milestone-detail" aria-hidden={!active}>
+                      <div><p>{step.description}</p></div>
+                    </div>
+                  </li>
+                )
+              })}
+            </ol>
+          ))}
+        </div>
+      </section>
+
+      {/* Closing Quote Band */}
+      <section className="quote-section">
+        <Reveal>
+          <Eyebrow light>A NOTE FROM THE STUDIO</Eyebrow>
+          <blockquote>
+            &ldquo;A home should hold the shape of your life — and still leave room for it to
+            grow.&rdquo;
+          </blockquote>
+          <span>ROOTED SPACES · BENGALURU</span>
+        </Reveal>
+      </section>
+    </SiteShell>
+  )
+}
