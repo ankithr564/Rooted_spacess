@@ -61,7 +61,7 @@ export function ServicesPage() {
             <Link className="button button-ivory" href="/contact">
               Book a consultation <ArrowRight size={16} />
             </Link>
-            <Link className="text-link light-link" href="/our-work">
+            <Link className="text-link light-link" href="/projects">
               Browse our work <ArrowUpRight size={15} />
             </Link>
           </div>

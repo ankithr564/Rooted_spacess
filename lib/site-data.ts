@@ -77,27 +77,12 @@ export type SiteContent = {
   processSteps: ProcessStep[]
 }
 
-export type Enquiry = {
-  id: string
-  name: string
-  email: string
-  phone: string
-  property: string
-  service: string
-  budget: string
-  message: string
-  date: string
-  status: string
-}
-
 export const STORAGE_KEYS = {
   services: 'rooted-services',
   projects: 'rooted-projects',
   work: 'rooted-work',
   founders: 'rooted-founders',
   content: 'rooted-content',
-  enquiries: 'rooted-enquiries',
-  adminSession: 'rooted-admin-session',
 } as const
 
 export const initialSiteContent: SiteContent = {
@@ -150,21 +135,11 @@ export const initialFounders: Founder[] = [
     id: 'kanthi-bushan',
     name: 'Kanthi Bushan J',
     role: 'Founder',
-    qualification: 'BE Civil',
+    qualification: 'BE Civil, MTech in Construction Management',
     experience: '15 years of experience in the field of interiors.',
     specialization: 'Full-home interiors & site execution',
     portrait: '/team/kanthi-bushan.jpg',
     initials: 'KB',
-    published: true,
-  },
-  {
-    id: 'manoj-kumar',
-    name: 'Manoj Kumar MP',
-    role: 'Founder',
-    qualification: "BE Civil · Master's in Structural Engineering (UK)",
-    experience: 'Extensive background in civil and structural design.',
-    specialization: 'Civil, interiors & structural engineering',
-    initials: 'MM',
     published: true,
   },
   {
@@ -250,7 +225,7 @@ export const initialProjects: Project[] = [
   {
     id: '1078',
     title: '1078 Interiors',
-    location: 'Judicial Layout, Bengaluru',
+    location: 'Bengaluru',
     area: '5,500 sq ft',
     scope: 'Full-home interiors',
     category: 'Villa',
@@ -375,8 +350,8 @@ export const initialProjects: Project[] = [
 
 export const initialWorkItems: WorkItem[] = [
   { id: 'w-collage', title: 'Kitchen collection overview', caption: 'Highlights from the 2026–27 Design Catalogue', category: 'Kitchens', image: '/catalogue/cover-kitchen-collage.jpg', published: true },
-  { id: 'w-1078-hero', title: '1078 Interiors · Walk-in glass wardrobe', caption: 'Judicial Layout, Bengaluru · 5,500 sq ft villa', category: 'Signature Villa', image: '/catalogue/1078-interiors-hero.jpg', published: true },
-  { id: 'w-1078-detail', title: '1078 Interiors · Study & wardrobe corner', caption: 'Custom glass-front storage with integrated desk', category: 'Signature Villa', image: '/catalogue/1078-interiors-detail.jpg', published: true },
+  { id: 'w-1078-hero', title: '1078 Interiors · Walk-in glass wardrobe', caption: 'Bengaluru · 5,500 sq ft villa', category: 'Full-home interiors', image: '/catalogue/1078-interiors-hero.jpg', published: true },
+  { id: 'w-1078-detail', title: '1078 Interiors · Study & wardrobe corner', caption: 'Custom glass-front storage with integrated desk', category: 'Full-home interiors', image: '/catalogue/1078-interiors-detail.jpg', published: true },
   { id: 'w-walk-in', title: 'Walk-in wardrobe with island', caption: 'Back-lit bronze glass shutters and centre drawer island', category: 'Wardrobes', image: '/catalogue/walk-in-wardrobe-island.jpg', published: true },
   { id: 'w-svc-full', title: 'Sculpted horse relief foyer', caption: 'Arched niches with warm wall sconces and marble floor', category: 'Living & Pooja', image: '/catalogue/service-full-home.jpg', published: true },
   { id: 'w-svc-kitchen', title: 'Warm ivory modular kitchen', caption: 'Tall appliance unit, black profile handles and stone backsplash', category: 'Kitchens', image: '/catalogue/service-modular-kitchen.jpg', published: true },

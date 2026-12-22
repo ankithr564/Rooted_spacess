@@ -3,15 +3,16 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
-import { ArrowUpRight, Check, Menu, X } from 'lucide-react'
+import { ArrowUpRight, Menu, X } from 'lucide-react'
+import { useWhatsAppNumber } from '@/lib/use-whatsapp-number'
+import { whatsappUrl } from '@/lib/whatsapp'
 import { useSiteStore } from '@/lib/use-site-store'
 
 const NAV_LINKS = [
   { label: 'Home', href: '/' },
   { label: 'About', href: '/about' },
   { label: 'Services', href: '/services' },
-  { label: 'Projects', href: '/projects' },
-  { label: 'Our Work', href: '/our-work' },
+  { label: 'Project Work', href: '/projects' },
   { label: 'Contact', href: '/contact' },
 ]
 
@@ -123,6 +124,7 @@ export function SectionHead({
 
 export function SiteFooter() {
   const { content } = useSiteStore()
+  const whatsappNumber = useWhatsAppNumber()
   const phoneHref = `tel:${content.phone.replace(/[^+\d]/g, '')}`
 
   return (
@@ -140,8 +142,7 @@ export function SiteFooter() {
           <span className="footer-label">EXPLORE</span>
           <Link href="/about">About the studio</Link>
           <Link href="/services">Services</Link>
-          <Link href="/projects">Projects</Link>
-          <Link href="/our-work">Our Work</Link>
+          <Link href="/projects">Project Work</Link>
           <Link href="/#process">Our process</Link>
         </div>
         <div>
@@ -168,8 +169,8 @@ export function SiteFooter() {
         <span>Interiors that grow with you.</span>
         <Link href="/admin">Studio admin ↗</Link>
       </div>
-      {content.phone.replace(/\D/g, '') && (
-        <a className="whatsapp-link" href={`https://wa.me/${content.phone.replace(/\D/g, '')}?text=Hi%20Rooted%20Spaces%2C%20I%27d%20like%20to%20discuss%20my%20home.`}
+      {whatsappNumber && (
+        <a className="whatsapp-link" href={whatsappUrl(whatsappNumber, "Hi Rooted Spaces, I'd like to discuss my home.")}
           target="_blank" rel="noreferrer" aria-label="Chat with Rooted Spaces on WhatsApp" title="Chat on WhatsApp">
           <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" fill="none">
             <path d="M20.7 11.9a8.7 8.7 0 0 1-12.9 7.6L3 20.9l1.3-4.7A8.7 8.7 0 1 1 20.7 11.9Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
@@ -220,16 +221,6 @@ export function Lightbox({
         <b>{title}</b>
         <span>{caption}</span>
       </div>
-    </div>
-  )
-}
-
-export function ToastBanner({ message }: { message: string }) {
-  if (!message) return null
-  return (
-    <div role="status" className="toast-message">
-      <Check size={17} />
-      {message}
     </div>
   )
 }

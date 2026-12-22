@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, Plus } from 'lucide-react'
 import { Reveal } from '@/components/reveal'
 import { Eyebrow, SectionHead, SiteShell } from '@/components/site-chrome'
 import { differences } from '@/lib/site-data'
@@ -79,17 +79,16 @@ export function AboutPage() {
             label="WHY ROOTED SPACES"
             title="What we specialize in."
           />
-          <Link href="/our-work" className="text-link desktop-only">
+          <Link href="/projects" className="text-link desktop-only">
             See our work <ArrowRight size={15} />
           </Link>
         </Reveal>
-        <div className="about-focus-grid">
-          {differences.map(([num, title, desc], i) => (
-            <Reveal key={num} delay={i * 70} as="article" className="about-focus-card">
-              <span>{num}</span>
-              <h3>{title}</h3>
+        <div className="specializations">
+          {differences.map(([num, title, desc]) => (
+            <details key={num} name="studio-specialization">
+              <summary><span>{title}</span><Plus size={18} aria-hidden="true" /></summary>
               <p>{desc}</p>
-            </Reveal>
+            </details>
           ))}
         </div>
       </section>

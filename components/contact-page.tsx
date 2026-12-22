@@ -1,41 +1,32 @@
 'use client'
 
-import { useState } from 'react'
 import { ArrowRight, ArrowUpRight, Mail, MapPin, Phone } from 'lucide-react'
 import { Reveal } from '@/components/reveal'
-import { Eyebrow, SiteShell, ToastBanner } from '@/components/site-chrome'
-import { STORAGE_KEYS, type Enquiry } from '@/lib/site-data'
-import { readStored, useSiteStore, writeStored } from '@/lib/use-site-store'
+import { Eyebrow, SiteShell } from '@/components/site-chrome'
+import { useWhatsAppNumber } from '@/lib/use-whatsapp-number'
+import { whatsappUrl } from '@/lib/whatsapp'
+import { useSiteStore } from '@/lib/use-site-store'
 
 export function ContactPage() {
-  const { content, services } = useSiteStore()
-  const [toast, setToast] = useState('')
+  const { content, services, hydrated } = useSiteStore()
+  const whatsappNumber = useWhatsAppNumber()
   const phoneHref = `tel:${content.phone.replace(/[^+\d]/g, '')}`
 
-  const notify = (message: string) => {
-    setToast(message)
-    window.setTimeout(() => setToast(''), 4200)
-  }
-
-  function submit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault()
-    const form = new FormData(e.currentTarget)
-    const enquiry: Enquiry = {
-      id: crypto.randomUUID(),
-      name: String(form.get('name')),
-      email: String(form.get('email')),
-      phone: String(form.get('phone')),
-      property: String(form.get('property')),
-      service: String(form.get('service')),
-      budget: String(form.get('budget')),
-      message: String(form.get('message')),
-      date: new Date().toISOString(),
-      status: 'New',
-    }
-    const current = readStored<Enquiry[]>(STORAGE_KEYS.enquiries, [])
-    writeStored(STORAGE_KEYS.enquiries, [enquiry, ...current])
-    e.currentTarget.reset()
-    notify('Thank you. Your enquiry has been saved and our studio will be in touch.')
+  function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const data = new FormData(event.currentTarget)
+    const lines = [
+      "Hello Rooted Spaces, I'd like to discuss my project.",
+      '',
+      `Name: ${data.get('name')}`,
+      `Phone: ${data.get('phone')}`,
+      `Email: ${data.get('email')}`,
+      `Property: ${data.get('property')}`,
+      `Service: ${data.get('service')}`,
+    ]
+    if (data.get('budget')) lines.push(`Budget: ${data.get('budget')}`)
+    lines.push('', String(data.get('message')).trim())
+    window.location.assign(whatsappUrl(whatsappNumber, lines.join('\n')))
   }
 
   return (
@@ -85,12 +76,12 @@ export function ContactPage() {
         </Reveal>
 
         <Reveal delay={120}>
-          <form className="contact-form" onSubmit={submit}>
+          <form method="post" className="contact-form" onSubmit={submit}>
             <h2>Project enquiry</h2>
             <div className="form-row">
               <label>
                 Your name
-                <input name="name" required minLength={2} placeholder="Name" />
+                <input name="name" required minLength={2} maxLength={100} placeholder="Name" />
               </label>
               <label>
                 Phone number
@@ -98,7 +89,11 @@ export function ContactPage() {
                   name="phone"
                   type="tel"
                   required
-                  pattern="[0-9+()\s-]{8,18}"
+                  minLength={10}
+                  maxLength={28}
+                  autoComplete="tel"
+                  title="Enter at least 10 digits, including the area code if applicable."
+                  pattern={String.raw`(?=(?:[^0-9]*[0-9]){10})[0-9+\(\) \-]+`}
                   placeholder="+91"
                 />
               </label>
@@ -106,7 +101,7 @@ export function ContactPage() {
             <div className="form-row">
               <label>
                 Email address
-                <input name="email" type="email" required placeholder="you@example.com" />
+                <input name="email" maxLength={254} type="email" required placeholder="you@example.com" />
               </label>
               <label>
                 Property type
@@ -154,22 +149,19 @@ export function ContactPage() {
                 name="message"
                 required
                 minLength={10}
+                maxLength={4000}
                 rows={4}
                 placeholder="What are you hoping to make possible?"
               />
             </label>
-            <button className="button button-green" type="submit">
-              Send an enquiry <ArrowRight size={16} />
+            <button className="button button-green" type="submit" disabled={!hydrated}>
+              Continue to WhatsApp <ArrowRight size={16} />
             </button>
-            <p className="form-note">
-              Frontend-only site: enquiries are saved locally in this browser and appear in Studio
-              Admin.
-            </p>
+            <p className="form-note">Review your enquiry in WhatsApp and tap Send to share it with the studio.</p>
           </form>
         </Reveal>
       </section>
 
-      <ToastBanner message={toast} />
     </SiteShell>
   )
 }

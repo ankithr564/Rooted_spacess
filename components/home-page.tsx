@@ -1,15 +1,60 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import Link from 'next/link'
-import { ArrowDown, ArrowRight, MoveUpRight } from 'lucide-react'
+import { ArrowDown, ArrowRight, Check, MoveUpRight } from 'lucide-react'
 import { Reveal } from '@/components/reveal'
 import { Eyebrow, SiteShell } from '@/components/site-chrome'
 import { useSiteStore } from '@/lib/use-site-store'
 
+const heroImages = [
+  '/catalogue/green-living-plants.jpg',
+  '/catalogue/service-modular-kitchen.jpg',
+  '/catalogue/feature-master-bedroom.jpg',
+  '/catalogue/living-marble-feature-wall.jpg',
+  '/catalogue/walk-in-wardrobe-island.jpg',
+]
+
+function useAutoAdvance(element: React.RefObject<HTMLElement | null>, paused: boolean, ms: number, advance: () => void) {
+  const advanceRef = useRef(advance)
+  useEffect(() => { advanceRef.current = advance }, [advance])
+  useEffect(() => {
+    if (paused || !element.current) return
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    let visible = false
+    let timer: number | undefined
+    function sync() {
+      window.clearInterval(timer)
+      if (visible && !document.hidden && !motion.matches) {
+        timer = window.setInterval(() => advanceRef.current(), ms)
+      }
+    }
+    const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync() })
+    observer.observe(element.current)
+    motion.addEventListener('change', sync)
+    document.addEventListener('visibilitychange', sync)
+    return () => {
+      window.clearInterval(timer)
+      observer.disconnect()
+      motion.removeEventListener('change', sync)
+      document.removeEventListener('visibilitychange', sync)
+    }
+  }, [element, paused, ms])
+}
+
 export function HomePage() {
   const { content } = useSiteStore()
   const [openStep, setOpenStep] = useState<string | null>(content.processSteps[0]?.id ?? null)
+  const hero = useRef<HTMLElement>(null)
+  const process = useRef<HTMLElement>(null)
+  const [slide, setSlide] = useState(0)
+  useAutoAdvance(hero, false, 2500, () => setSlide(i => (i + 1) % heroImages.length))
+  useAutoAdvance(process, !content.processSteps.length, 1200, () => {
+    setOpenStep(id => {
+      const index = content.processSteps.findIndex(step => step.id === id)
+      return content.processSteps[(index + 1) % content.processSteps.length].id
+    })
+  })
   const roadmapRows = Array.from({ length: Math.ceil(content.processSteps.length / 5) }, (_, row) =>
     content.processSteps.slice(row * 5, row * 5 + 5)
   )
@@ -25,11 +70,13 @@ export function HomePage() {
   return (
     <SiteShell>
       {/* Hero */}
-      <section className="hero">
-        <div
-          className="hero-image"
-          style={{ backgroundImage: 'url(/catalogue/green-living-plants.jpg)' }}
-        />
+      <section className="hero" ref={hero}>
+        <div className="hero-slides" aria-hidden="true">
+          {heroImages.map((image, i) => (
+            <div key={image} className={`hero-slide ${i === slide ? 'current' : i === (slide + heroImages.length - 1) % heroImages.length ? 'previous' : ''}`}
+              style={{ backgroundImage: `url(${image})` }} />
+          ))}
+        </div>
         <div className="hero-shade" />
         <div className="hero-content">
           <Eyebrow light>BENGALURU · EST. {content.established}</Eyebrow>
@@ -40,7 +87,7 @@ export function HomePage() {
           </h1>
           <p>{content.description}</p>
           <div className="hero-actions">
-            <Link className="button button-ivory" href="/our-work">
+            <Link className="button button-ivory" href="/projects">
               Explore our work <ArrowRight size={16} />
             </Link>
             <Link className="text-link light-link" href="/contact">
@@ -70,8 +117,20 @@ export function HomePage() {
         </div>
       </section>
 
+      <section className="why-studio section-pad">
+        <Reveal className="why-intro">
+          <h2>Why choose<br /><em>Rooted Spaces?</em></h2>
+          <p>We bring architectural design, engineering and practical planning together. One team takes your home from the first concept through to the final installation.</p>
+        </Reveal>
+        <ul>
+          {['10-year warranty', 'No hidden costs', 'Tailored design solutions', 'Premium quality materials', 'Functional and elegant spaces', 'On-time project delivery'].map(reason => (
+            <li key={reason}><Check size={18} aria-hidden="true" />{reason}</li>
+          ))}
+        </ul>
+      </section>
+
       {/* Our Process — kept on Home Page as requested */}
-      <section className="process-section section-pad" id="process">
+      <section className="process-section section-pad" id="process" ref={process}>
         <Reveal className="process-heading">
           <Eyebrow>OUR PROCESS · HOW WE WORK</Eyebrow>
           <h2>
@@ -86,13 +145,13 @@ export function HomePage() {
             Start a conversation <ArrowRight size={15} />
           </Link>
         </Reveal>
-        <div className="roadmap">
+        <Reveal className="roadmap" threshold={0.02}>
           {roadmapRows.map((row, rowIndex) => (
-            <ol className="roadmap-row" key={row[0].id} start={rowIndex * 5 + 1}>
+            <ol className="roadmap-row" key={row[0].id}>
               {row.map((step, i) => {
                 const active = openStep === step.id
                 return (
-                  <li key={step.id} className={active ? 'milestone is-open' : 'milestone'}>
+                  <li key={step.id} style={{ '--step-index': rowIndex * 5 + i } as CSSProperties} className={active ? 'milestone is-open' : 'milestone'}>
                     <h3>
                       <button type="button" aria-expanded={active} aria-controls={`detail-${step.id}`}
                         onClick={() => setOpenStep(active ? null : step.id)}>
@@ -108,7 +167,7 @@ export function HomePage() {
               })}
             </ol>
           ))}
-        </div>
+        </Reveal>
       </section>
 
       {/* Closing Quote Band */}

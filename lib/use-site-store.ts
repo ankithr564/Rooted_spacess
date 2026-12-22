@@ -8,7 +8,6 @@ import {
   initialServices,
   initialSiteContent,
   initialWorkItems,
-  type Enquiry,
   type Founder,
   type Project,
   type Service,
@@ -45,31 +44,46 @@ export function writeStored(key: string, value: unknown) {
   }
 }
 
+export function readCatalogue() {
+  const projects = readStored(STORAGE_KEYS.projects, initialProjects).map(project => ({
+    ...project,
+    location: project.id === '1078' && project.location === 'Judicial Layout, Bengaluru' ? 'Bengaluru' : project.location,
+    designNote: project.designNote ?? initialProjects.find(seed => seed.id === project.id)?.designNote,
+  }))
+  const workItems = readStored(STORAGE_KEYS.work, initialWorkItems).map(item => ({
+    ...item,
+    category: item.category === 'Signature Villa' ? 'Full-home interiors' : item.category,
+    caption: item.caption.replace('Judicial Layout, Bengaluru', 'Bengaluru'),
+  }))
+  const founders = readStored(STORAGE_KEYS.founders, initialFounders).map(founder => {
+    const seed = initialFounders.find(entry => entry.id === founder.id)
+    return {
+      ...founder,
+      portrait: founder.portrait ?? seed?.portrait,
+      specialization: founder.specialization ?? seed?.specialization ?? '',
+      qualification: founder.id === 'kanthi-bushan' && founder.qualification === 'BE Civil'
+        ? seed?.qualification ?? founder.qualification : founder.qualification,
+    }
+  })
+  return { projects, workItems, founders }
+}
+
 export function useSiteStore() {
   const [content, setContent] = useState<SiteContent>(initialSiteContent)
   const [services, setServices] = useState<Service[]>(initialServices)
   const [projects, setProjects] = useState<Project[]>(initialProjects)
   const [workItems, setWorkItems] = useState<WorkItem[]>(initialWorkItems)
   const [founders, setFounders] = useState<Founder[]>(initialFounders)
-  const [enquiries, setEnquiries] = useState<Enquiry[]>([])
   const [hydrated, setHydrated] = useState(false)
 
   useEffect(() => {
     const sync = () => {
       setContent(readStored(STORAGE_KEYS.content, initialSiteContent))
       setServices(readStored(STORAGE_KEYS.services, initialServices))
-      setProjects(readStored(STORAGE_KEYS.projects, initialProjects).map(project => ({
-        ...project,
-        designNote: project.designNote ?? initialProjects.find(seed => seed.id === project.id)?.designNote,
-      })))
-      setWorkItems(readStored(STORAGE_KEYS.work, initialWorkItems))
-      setFounders(
-        readStored(STORAGE_KEYS.founders, initialFounders).map(f => {
-          const seed = initialFounders.find(s => s.id === f.id)
-          return { ...f, portrait: f.portrait ?? seed?.portrait, specialization: f.specialization ?? seed?.specialization ?? '' }
-        })
-      )
-      setEnquiries(readStored(STORAGE_KEYS.enquiries, [] as Enquiry[]))
+      const catalogue = readCatalogue()
+      setProjects(catalogue.projects)
+      setWorkItems(catalogue.workItems)
+      setFounders(catalogue.founders)
       setHydrated(true)
     }
     sync()
@@ -81,5 +95,5 @@ export function useSiteStore() {
     }
   }, [])
 
-  return { content, services, projects, workItems, founders, enquiries, hydrated }
+  return { content, services, projects, workItems, founders, hydrated }
 }

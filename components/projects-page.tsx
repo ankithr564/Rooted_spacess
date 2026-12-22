@@ -2,134 +2,114 @@
 
 import Link from 'next/link'
 import { useMemo, useState } from 'react'
-import { ArrowRight, ArrowUpRight } from 'lucide-react'
+import { ArrowRight, Maximize2 } from 'lucide-react'
 import { Reveal } from '@/components/reveal'
-import { Lightbox, SectionHead, SiteShell } from '@/components/site-chrome'
-import type { Project } from '@/lib/site-data'
+import { Lightbox, SiteShell } from '@/components/site-chrome'
+import type { WorkItem } from '@/lib/site-data'
 import { useSiteStore } from '@/lib/use-site-store'
 
-export function ProjectsPage() {
-  const { projects } = useSiteStore()
-  const [filter, setFilter] = useState('All')
-  const [lightbox, setLightbox] = useState<Project | null>(null)
+const portfolioCategories: Record<string, string> = {
+  Kitchen: 'Kitchens',
+  Wardrobe: 'Wardrobes',
+  Bedroom: 'Bedrooms & Study',
+  Living: 'Living & Pooja',
+  Villa: 'Full-home interiors',
+}
 
-  const published = useMemo(() => projects.filter(p => p.published), [projects])
-  const featured = useMemo(() => published.find(p => p.featured) || published[0], [published])
+export function ProjectsPage({ extraFolderImages = [] }: { extraFolderImages?: WorkItem[] }) {
+  const { workItems, projects } = useSiteStore()
+  const [filter, setFilter] = useState('All')
+  const [lightbox, setLightbox] = useState<WorkItem | null>(null)
+
+  const combinedItems = useMemo(() => {
+    const gallery: WorkItem[] = []
+    const seen = new Set<string>()
+    function add(item: WorkItem) {
+      if (!item.image || seen.has(item.image)) return
+      seen.add(item.image)
+      gallery.push({ ...item, category: portfolioCategories[item.category] ?? item.category })
+    }
+    const published = projects.filter(project => project.published)
+    for (const project of published.sort((a, b) => Number(!!b.featured) - Number(!!a.featured))) {
+      const caption = [project.location, project.area, project.designNote || project.scope].filter(Boolean).join(' · ')
+      add({ ...project, id: `project-${project.id}`, caption })
+      if (project.detailImage) {
+        add({ ...project, id: `detail-${project.id}`, title: `${project.title} · Detail`, image: project.detailImage, caption })
+      }
+    }
+    for (const item of workItems.filter(item => item.published)) add(item)
+    for (const item of extraFolderImages) add(item)
+    return gallery
+  }, [workItems, projects, extraFolderImages])
+
   const categories = useMemo(
-    () => ['All', ...Array.from(new Set(published.map(p => p.category)))],
-    [published]
+    () => ['All', ...Array.from(new Set(combinedItems.map(item => item.category)))],
+    [combinedItems]
   )
-  const gridProjects = useMemo(
-    () => published.filter(p => (filter === 'All' ? true : p.category === filter)),
-    [published, filter]
+
+  const visible = useMemo(
+    () =>
+      filter === 'All' ? combinedItems : combinedItems.filter(item => item.category === filter),
+    [combinedItems, filter]
   )
 
   return (
     <SiteShell>
-      <header className="portfolio-title">
-        <h1>Inside our homes</h1>
-        <a className="text-link" href="#portfolio">Explore by room <ArrowRight size={15} /></a>
-      </header>
-      {featured && (
-        <section className="signature-section section-pad">
-          <Reveal className="signature-grid">
-            <div className="signature-visual">
-              <button
-                type="button"
-                className="signature-photo-btn"
-                onClick={() => setLightbox(featured)}
-                aria-label={`View ${featured.title} full size`}
-              >
-                <img src={featured.image} alt={`${featured.title} — ${featured.scope}`} />
-              </button>
-              {featured.detailImage && (
-                <img
-                  src={featured.detailImage}
-                  alt={`${featured.title} detail`}
-                  className="signature-detail-img"
-                />
-              )}
-            </div>
-            <div className="signature-copy">
-              <div className="eyebrow">
-                <span />
-                {featured.title}
-              </div>
-              <h2>{featured.category} in {featured.location.split(',')[0]}</h2>
-              <p className="project-byline">{featured.area} <span aria-hidden="true">/</span> {featured.scope}</p>
-              {featured.designNote ? (
-                <p className="project-narrative">{featured.designNote}</p>
-              ) : featured.quote && <blockquote>&ldquo;{featured.quote}&rdquo;</blockquote>}
-              <Link href="/contact" className="text-link">
-                Plan your interiors <ArrowRight size={15} />
-              </Link>
-            </div>
-          </Reveal>
-        </section>
-      )}
+      <section className="our-work-section section-pad">
+        <header className="archive-header">
+          <h1>Project Work</h1>
+          <label className="portfolio-select">
+            <span>Category</span>
+            <select value={filter} onChange={event => setFilter(event.target.value)}>
+              {categories.map(category => (
+                <option key={category} value={category}>{category === 'All' ? 'All projects' : category}</option>
+              ))}
+            </select>
+          </label>
+        </header>
+        <div className="portfolio-count">
+          <span className="archive-count" aria-live="polite">{visible.length} {visible.length === 1 ? 'photo' : 'photos'}</span>
+        </div>
 
-      <section className="projects-section section-pad" id="portfolio">
-        <Reveal className="section-top">
-          <SectionHead
-            label="PROJECT PORTFOLIO"
-            title="Homes & spaces crafted by us."
-            text="Filter by space type to explore kitchens, living rooms, wardrobes, pooja mandirs and bedrooms."
-          />
-          <div className="project-filters" aria-label="Filter projects">
-            {categories.map(cat => (
-              <button
-                key={cat}
-                type="button"
-                className={filter === cat ? 'filter-active' : ''}
-                aria-pressed={filter === cat}
-                onClick={() => setFilter(cat)}
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
-        </Reveal>
-
-        <div className="project-grid">
-          {gridProjects.map((project, i) => (
-            <Reveal
-              key={project.id}
-              delay={Math.min(i * 50, 300)}
-              className={`project-card-wrap project-card-${i % 3}`}
-            >
+        <div className="work-masonry-grid">
+          {visible.map((item, i) => (
+            <Reveal key={item.id} delay={Math.min((i % 6) * 55, 280)}>
               <button
                 type="button"
-                className="project-card"
-                onClick={() => setLightbox(project)}
+                className="work-card"
+                onClick={() => setLightbox(item)}
               >
-                <img src={project.image} alt={`${project.title} — ${project.scope}`} loading="lazy" />
-                <span className="project-overlay">
-                  <span className="project-category">
-                    {project.category} · {project.area}
+                <div className="work-card-media">
+                  <img src={item.image} alt={item.title} loading="lazy" />
+                  <span className="work-zoom" aria-hidden="true">
+                    <Maximize2 size={15} />
                   </span>
-                  <b>{project.title}</b>
-                  <span className="project-location">
-                    {project.location} <ArrowUpRight size={15} />
-                  </span>
-                </span>
+                  <span className="work-cat-badge">{item.category}</span>
+                </div>
+                <div className="work-card-meta">
+                  <h3>{item.title}</h3>
+                </div>
               </button>
             </Reveal>
           ))}
         </div>
 
-        <div className="project-footnote">
-          <span>Every image is sourced directly from the Rooted Spaces 2026–27 catalogue.</span>
-          <Link href="/our-work" className="text-link">
-            View complete Our Work gallery <ArrowRight size={15} />
+        <Reveal className="work-cta-bar">
+          <div>
+            <b>Want to see more or start your own home?</b>
+            <span>We design, manufacture and execute turnkey interiors across Bengaluru.</span>
+          </div>
+          <Link href="/contact" className="button button-green">
+            Book a consultation <ArrowRight size={16} />
           </Link>
-        </div>
+        </Reveal>
       </section>
 
       {lightbox && (
         <Lightbox
           image={lightbox.image}
           title={lightbox.title}
-          caption={`${lightbox.location} · ${lightbox.area} · ${lightbox.scope}`}
+          caption={lightbox.category}
           onClose={() => setLightbox(null)}
         />
       )}
