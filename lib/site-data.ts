@@ -6,30 +6,6 @@ export type Service = {
   published: boolean
 }
 
-export type Project = {
-  id: string
-  title: string
-  location: string
-  area: string
-  scope: string
-  category: string
-  image: string
-  designNote?: string
-  detailImage?: string
-  quote?: string
-  featured?: boolean
-  published: boolean
-}
-
-export type WorkItem = {
-  id: string
-  title: string
-  caption: string
-  category: string
-  image: string
-  published: boolean
-}
-
 export type Founder = {
   id: string
   name: string
@@ -76,14 +52,6 @@ export type SiteContent = {
   stats: StudioStat[]
   processSteps: ProcessStep[]
 }
-
-export const STORAGE_KEYS = {
-  services: 'rooted-services',
-  projects: 'rooted-projects',
-  work: 'rooted-work',
-  founders: 'rooted-founders',
-  content: 'rooted-content',
-} as const
 
 export const initialSiteContent: SiteContent = {
   headline: 'Spaces that',
@@ -140,6 +108,17 @@ export const initialFounders: Founder[] = [
     specialization: 'Full-home interiors & site execution',
     portrait: '/team/kanthi-bushan.jpg',
     initials: 'KB',
+    published: true,
+  },
+  {
+    id: 'manoj-kumar',
+    name: 'Manoj Kumar MP',
+    role: 'Founder',
+    qualification: "BE Civil · Master's in Structural Engineering (UK)",
+    experience: 'Extensive background in civil and structural design.',
+    specialization: 'Civil, interiors & structural engineering',
+    portrait: '/team/manoj-kumar-mp.jpg',
+    initials: 'MM',
     published: true,
   },
   {
@@ -221,173 +200,6 @@ export const initialServices: Service[] = [
   },
 ]
 
-export const initialProjects: Project[] = [
-  {
-    id: '1078',
-    title: '1078 Interiors',
-    location: 'Bengaluru',
-    area: '5,500 sq ft',
-    scope: 'Full-home interiors',
-    category: 'Villa',
-    image: '/catalogue/1078-interiors-hero.jpg',
-    detailImage: '/catalogue/1078-interiors-detail.jpg',
-    designNote:
-      'Glass doors keep the walnut-toned shelves in view. Slim bands of light trace the walk-in wardrobe, while a desk tucked beside the window gives the room a place to work as well as dress.',
-    featured: true,
-    published: true,
-  },
-  {
-    id: 'marble-feature-wall',
-    title: 'Marble feature wall',
-    location: 'Bengaluru',
-    area: 'Living room',
-    scope: 'A book-matched marble panel framed by green moulded panels, with a floating console.',
-    category: 'Living',
-    image: '/catalogue/living-marble-feature-wall.jpg',
-    published: true,
-  },
-  {
-    id: 'carved-pooja',
-    title: 'Carved pooja unit',
-    location: 'Bengaluru',
-    area: 'Pooja space',
-    scope: 'Carved pillars with elephant motifs and a frameless glass door.',
-    category: 'Detail',
-    image: '/catalogue/living-carved-pooja.jpg',
-    published: true,
-  },
-  {
-    id: 'lounge-bench',
-    title: 'Lounge with built-in bench',
-    location: 'Bengaluru',
-    area: 'Lounge',
-    scope: 'Arched niches, an orange storage bench and a bold geometric floor.',
-    category: 'Living',
-    image: '/catalogue/living-lounge-bench.jpg',
-    published: true,
-  },
-  {
-    id: 'l-shaped-island-kitchen',
-    title: 'L-shaped kitchen with island',
-    location: 'Bengaluru',
-    area: 'Kitchen',
-    scope: 'Counters on two walls, with an island that opens the kitchen to the dining area.',
-    category: 'Kitchen',
-    image: '/catalogue/kitchen-l-shaped-island.jpg',
-    published: true,
-  },
-  {
-    id: 'u-shaped-kitchen',
-    title: 'U-shaped modular kitchen',
-    location: 'Bengaluru',
-    area: 'Kitchen',
-    scope: 'Counters on three walls, with glass-front wall units and a stone-look backsplash.',
-    category: 'Kitchen',
-    image: '/catalogue/kitchen-u-shaped.jpg',
-    published: true,
-  },
-  {
-    id: 'blush-pink-kitchen',
-    title: 'Blush-pink L-shaped kitchen',
-    location: 'Bengaluru',
-    area: 'Kitchen',
-    scope: 'High-gloss shutters, black-framed lit glass units and a white counter top.',
-    category: 'Kitchen',
-    image: '/catalogue/gloss-blush-pink-kitchen.jpg',
-    published: true,
-  },
-  {
-    id: 'fluted-glass-wardrobe',
-    title: 'Fluted-glass wardrobe',
-    location: 'Bengaluru',
-    area: 'Bedroom',
-    scope: 'Grey laminate with gold-line detailing, amber fluted glass and a built-in dresser.',
-    category: 'Wardrobe',
-    image: '/catalogue/gloss-fluted-glass-wardrobe.jpg',
-    published: true,
-  },
-  {
-    id: 'master-bedroom-suite',
-    title: 'Master bedroom suite',
-    location: 'Bengaluru',
-    area: 'Master bedroom',
-    scope: 'A green upholstered headboard with brass lines, a marble-look backdrop and a floating bed base.',
-    category: 'Bedroom',
-    image: '/catalogue/feature-master-bedroom.jpg',
-    published: true,
-  },
-  {
-    id: 'bar-counter',
-    title: 'Burr-wood bar counter',
-    location: 'Bengaluru',
-    area: 'Entertainment',
-    scope: 'A burr-wood finish counter with fluted timber panels, an arched mirror and glass shelf columns.',
-    category: 'Living',
-    image: '/catalogue/feature-bar-counter.jpg',
-    published: true,
-  },
-  {
-    id: 'pooja-mandir',
-    title: 'Pillared pooja mandir',
-    location: 'Bengaluru',
-    area: 'Pooja room',
-    scope: 'A pillared mandir with a brass band, an arched back-lit panel and a patterned marble floor.',
-    category: 'Detail',
-    image: '/catalogue/feature-pooja-mandir.jpg',
-    published: true,
-  },
-  {
-    id: 'floor-ceiling-wardrobe',
-    title: 'Floor-to-ceiling wardrobe',
-    location: 'Bengaluru',
-    area: 'Bedroom',
-    scope: 'Handle-less full-height doors with an open display niche.',
-    category: 'Wardrobe',
-    image: '/catalogue/gloss-floor-ceiling-wardrobe.jpg',
-    published: true,
-  },
-]
-
-export const initialWorkItems: WorkItem[] = [
-  { id: 'w-collage', title: 'Kitchen collection overview', caption: 'Highlights from the 2026–27 Design Catalogue', category: 'Kitchens', image: '/catalogue/cover-kitchen-collage.jpg', published: true },
-  { id: 'w-1078-hero', title: '1078 Interiors · Walk-in glass wardrobe', caption: 'Bengaluru · 5,500 sq ft villa', category: 'Full-home interiors', image: '/catalogue/1078-interiors-hero.jpg', published: true },
-  { id: 'w-1078-detail', title: '1078 Interiors · Study & wardrobe corner', caption: 'Custom glass-front storage with integrated desk', category: 'Full-home interiors', image: '/catalogue/1078-interiors-detail.jpg', published: true },
-  { id: 'w-walk-in', title: 'Walk-in wardrobe with island', caption: 'Back-lit bronze glass shutters and centre drawer island', category: 'Wardrobes', image: '/catalogue/walk-in-wardrobe-island.jpg', published: true },
-  { id: 'w-svc-full', title: 'Sculpted horse relief foyer', caption: 'Arched niches with warm wall sconces and marble floor', category: 'Living & Pooja', image: '/catalogue/service-full-home.jpg', published: true },
-  { id: 'w-svc-kitchen', title: 'Warm ivory modular kitchen', caption: 'Tall appliance unit, black profile handles and stone backsplash', category: 'Kitchens', image: '/catalogue/service-modular-kitchen.jpg', published: true },
-  { id: 'w-svc-living', title: 'Double-height living & TV wall', caption: 'Back-lit marble panels with timber ceiling beam', category: 'Living & Pooja', image: '/catalogue/service-living-dining.jpg', published: true },
-  { id: 'w-svc-kids', title: "Unicorn-themed kids' bedroom", caption: 'Custom curved headboard and circular cove ceiling', category: 'Bedrooms & Study', image: '/catalogue/service-kids-bedroom.jpg', published: true },
-  { id: 'w-svc-reno', title: 'Renovation & civil transformation', caption: 'Before and after structural, lighting and finish execution', category: 'Factory & Craft', image: '/catalogue/service-renovation-civil.jpg', published: true },
-  { id: 'w-marble-wall', title: 'Marble feature wall', caption: 'Book-matched marble framed by forest-green moulding', category: 'Living & Pooja', image: '/catalogue/living-marble-feature-wall.jpg', published: true },
-  { id: 'w-carved-pooja', title: 'Carved pooja unit', caption: 'Elephant-motif pillars with frameless glass door', category: 'Living & Pooja', image: '/catalogue/living-carved-pooja.jpg', published: true },
-  { id: 'w-lounge', title: 'Lounge with built-in bench', caption: 'Arched mural niches, orange storage bench & geometric floor', category: 'Living & Pooja', image: '/catalogue/living-lounge-bench.jpg', published: true },
-  { id: 'w-k-island', title: 'L-shaped kitchen with island', caption: 'Two-wall layout opening to the dining zone', category: 'Kitchens', image: '/catalogue/kitchen-l-shaped-island.jpg', published: true },
-  { id: 'w-k-u', title: 'U-shaped kitchen', caption: 'Three-wall layout with lit glass-front wall units', category: 'Kitchens', image: '/catalogue/kitchen-u-shaped.jpg', published: true },
-  { id: 'w-k-pastel', title: 'L-shaped pastel-blue kitchen', caption: 'High-gloss pastel shutters with dark granite top', category: 'Kitchens', image: '/catalogue/kitchen-l-shaped-pastel-blue.jpg', published: true },
-  { id: 'w-k-straight', title: 'Straight run kitchen', caption: 'Compact single-wall run with glossy blue shutters', category: 'Kitchens', image: '/catalogue/kitchen-straight-blue.jpg', published: true },
-  { id: 'w-k-blush', title: 'Blush-pink L-shaped kitchen', caption: 'High-gloss blush shutters and lit black-frame cabinets', category: 'Kitchens', image: '/catalogue/gloss-blush-pink-kitchen.jpg', published: true },
-  { id: 'w-k-grey', title: 'Light-grey matte kitchen', caption: 'Matte grey shutters with sleek black profile handles', category: 'Kitchens', image: '/catalogue/gloss-light-grey-kitchen.jpg', published: true },
-  { id: 'w-wardrobe-loft', title: 'Full-height wardrobe with loft', caption: 'Two-tone floor-to-ceiling storage fitted wall to wall', category: 'Wardrobes', image: '/catalogue/wardrobe-full-height-loft.jpg', published: true },
-  { id: 'w-wardrobe-slide', title: 'Sliding wardrobes', caption: 'Space-saving gliding doors in warm wood and gloss', category: 'Wardrobes', image: '/catalogue/wardrobe-sliding.jpg', published: true },
-  { id: 'w-wardrobe-hinge', title: 'Hinged wardrobes', caption: 'Classic swing doors in charcoal finish and glass', category: 'Wardrobes', image: '/catalogue/wardrobe-hinged.jpg', published: true },
-  { id: 'w-wardrobe-corner', title: 'Walk-in & corner storage', caption: 'L-shaped corner layouts for generous bedrooms', category: 'Wardrobes', image: '/catalogue/wardrobe-walk-in-corner.jpg', published: true },
-  { id: 'w-wardrobe-fluted', title: 'Fluted-glass wardrobe', caption: 'Amber fluted glass, gold-line laminate & built-in dresser', category: 'Wardrobes', image: '/catalogue/gloss-fluted-glass-wardrobe.jpg', published: true },
-  { id: 'w-wardrobe-ftc', title: 'Floor-to-ceiling handle-less wardrobe', caption: 'Full-height matte doors with warm lit display niche', category: 'Wardrobes', image: '/catalogue/gloss-floor-ceiling-wardrobe.jpg', published: true },
-  { id: 'w-kids-study', title: "Kids' study unit", caption: 'Floating desk with curved drawers in soft blue', category: 'Bedrooms & Study', image: '/catalogue/compact-kids-study.jpg', published: true },
-  { id: 'w-wall-desk', title: 'Wall desk & shelf', caption: 'Minimal floating work surface and open walnut shelf', category: 'Bedrooms & Study', image: '/catalogue/compact-wall-desk.jpg', published: true },
-  { id: 'w-dressing', title: 'Dressing unit', caption: 'Backlit oval mirror, fluted green panel & side shelves', category: 'Bedrooms & Study', image: '/catalogue/compact-dressing-unit.jpg', published: true },
-  { id: 'w-vanity', title: 'Wash vanity', caption: 'Round mirror, vertical wood panelling & textured basin', category: 'Bedrooms & Study', image: '/catalogue/compact-wash-vanity.jpg', published: true },
-  { id: 'w-tv-wall', title: 'Marble-panel TV wall', caption: 'Vertical marble-look panels over fluted backing', category: 'Living & Pooja', image: '/catalogue/feature-marble-tv-wall.jpg', published: true },
-  { id: 'w-bar', title: 'Bar counter', caption: 'Burr-wood finish counter with arched mirror & glass columns', category: 'Living & Pooja', image: '/catalogue/feature-bar-counter.jpg', published: true },
-  { id: 'w-master-bed', title: 'Master bedroom', caption: 'Green upholstered headboard with brass accents & marble wall', category: 'Bedrooms & Study', image: '/catalogue/feature-master-bedroom.jpg', published: true },
-  { id: 'w-mandir', title: 'Pooja mandir', caption: 'Pillared mandir with brass band and back-lit arch', category: 'Living & Pooja', image: '/catalogue/feature-pooja-mandir.jpg', published: true },
-  { id: 'w-peacock', title: 'Peacock & Krishna pooja backdrop', caption: 'Warm recessed lighting with curated shelving', category: 'Living & Pooja', image: '/catalogue/pooja-peacock-krishna.jpg', published: true },
-  { id: 'w-green', title: 'Natural light & indoor greenery', caption: 'Rattan, wood, stone and living plants in every plan', category: 'Factory & Craft', image: '/catalogue/green-living-plants.jpg', published: true },
-  { id: 'w-edge', title: 'Optimus OptiEdge 6.5 P edge bander', caption: 'In-house factory automatic edge banding line', category: 'Factory & Craft', image: '/catalogue/factory-edge-banding.jpg', published: true },
-  { id: 'w-press', title: 'Jai Modula cold press', caption: 'Hydraulic pressing for flat laminate and veneer bonding', category: 'Factory & Craft', image: '/catalogue/factory-cold-press.jpg', published: true },
-  { id: 'w-saw', title: 'Optimus panel saw & boring', caption: 'Precision panel cutting and automatic drilling', category: 'Factory & Craft', image: '/catalogue/factory-panel-saw.jpg', published: true },
-]
-
 export const sustainability = [
   ['Low-VOC finishes', 'Paints and adhesives chosen for cleaner indoor air.'],
   ['Responsible timber', 'FSC-certified or responsibly sourced wood where available.'],
@@ -432,9 +244,4 @@ export const materialSwatches = [
   { label: 'Wood', image: '/catalogue/material-wood-swatch.jpg' },
   { label: 'Stone', image: '/catalogue/material-stone-swatch.jpg' },
   { label: 'Fabric', image: '/catalogue/material-fabric-swatch.jpg' },
-]
-
-export const catalogueAssets = [
-  ...initialWorkItems.map(w => ({ label: w.title, category: w.category, path: w.image })),
-  ...materialSwatches.map(m => ({ label: `${m.label} swatch`, category: 'Materials', path: m.image })),
 ]

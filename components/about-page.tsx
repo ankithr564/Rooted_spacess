@@ -4,11 +4,9 @@ import Link from 'next/link'
 import { ArrowRight, Plus } from 'lucide-react'
 import { Reveal } from '@/components/reveal'
 import { Eyebrow, SectionHead, SiteShell } from '@/components/site-chrome'
-import { differences } from '@/lib/site-data'
-import { useSiteStore } from '@/lib/use-site-store'
+import { differences, initialSiteContent as content, initialFounders as founders } from '@/lib/site-data'
 
 export function AboutPage() {
-  const { content, founders } = useSiteStore()
   const visibleFounders = founders.filter(f => f.published)
 
   return (

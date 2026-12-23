@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { ArrowDown, ArrowRight, Check, MoveUpRight } from 'lucide-react'
 import { Reveal } from '@/components/reveal'
 import { Eyebrow, SiteShell } from '@/components/site-chrome'
-import { useSiteStore } from '@/lib/use-site-store'
+import { initialSiteContent as content } from '@/lib/site-data'
 
 const heroImages = [
   '/catalogue/green-living-plants.jpg',
@@ -43,7 +43,6 @@ function useAutoAdvance(element: React.RefObject<HTMLElement | null>, paused: bo
 }
 
 export function HomePage() {
-  const { content } = useSiteStore()
   const [openStep, setOpenStep] = useState<string | null>(content.processSteps[0]?.id ?? null)
   const hero = useRef<HTMLElement>(null)
   const process = useRef<HTMLElement>(null)

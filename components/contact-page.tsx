@@ -3,13 +3,11 @@
 import { ArrowRight, ArrowUpRight, Mail, MapPin, Phone } from 'lucide-react'
 import { Reveal } from '@/components/reveal'
 import { Eyebrow, SiteShell } from '@/components/site-chrome'
-import { useWhatsAppNumber } from '@/lib/use-whatsapp-number'
+import { number as whatsappNumber } from '@/public/settings/whatsapp.json'
 import { whatsappUrl } from '@/lib/whatsapp'
-import { useSiteStore } from '@/lib/use-site-store'
+import { initialSiteContent as content, initialServices as services } from '@/lib/site-data'
 
 export function ContactPage() {
-  const { content, services, hydrated } = useSiteStore()
-  const whatsappNumber = useWhatsAppNumber()
   const phoneHref = `tel:${content.phone.replace(/[^+\d]/g, '')}`
 
   function submit(event: React.FormEvent<HTMLFormElement>) {
@@ -154,7 +152,7 @@ export function ContactPage() {
                 placeholder="What are you hoping to make possible?"
               />
             </label>
-            <button className="button button-green" type="submit" disabled={!hydrated}>
+            <button className="button button-green" type="submit">
               Continue to WhatsApp <ArrowRight size={16} />
             </button>
             <p className="form-note">Review your enquiry in WhatsApp and tap Send to share it with the studio.</p>

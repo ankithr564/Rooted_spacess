@@ -4,10 +4,9 @@ import Link from 'next/link'
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import { Reveal } from '@/components/reveal'
 import { Eyebrow, SectionHead, SiteShell } from '@/components/site-chrome'
-import { useSiteStore } from '@/lib/use-site-store'
+import { initialServices as services } from '@/lib/site-data'
 
 export function ServicesPage() {
-  const { services } = useSiteStore()
   const visibleServices = services.filter(s => s.published)
 
   return (

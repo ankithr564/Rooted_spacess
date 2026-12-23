@@ -4,9 +4,9 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { ArrowUpRight, Menu, X } from 'lucide-react'
-import { useWhatsAppNumber } from '@/lib/use-whatsapp-number'
+import { number as whatsappNumber } from '@/public/settings/whatsapp.json'
 import { whatsappUrl } from '@/lib/whatsapp'
-import { useSiteStore } from '@/lib/use-site-store'
+import { initialSiteContent as content } from '@/lib/site-data'
 
 const NAV_LINKS = [
   { label: 'Home', href: '/' },
@@ -123,8 +123,6 @@ export function SectionHead({
 }
 
 export function SiteFooter() {
-  const { content } = useSiteStore()
-  const whatsappNumber = useWhatsAppNumber()
   const phoneHref = `tel:${content.phone.replace(/[^+\d]/g, '')}`
 
   return (
@@ -167,17 +165,14 @@ export function SiteFooter() {
       <div className="footer-bottom">
         <span>© {new Date().getFullYear()} Rooted Spaces · Bengaluru</span>
         <span>Interiors that grow with you.</span>
-        <Link href="/admin">Studio admin ↗</Link>
       </div>
-      {whatsappNumber && (
-        <a className="whatsapp-link" href={whatsappUrl(whatsappNumber, "Hi Rooted Spaces, I'd like to discuss my home.")}
-          target="_blank" rel="noreferrer" aria-label="Chat with Rooted Spaces on WhatsApp" title="Chat on WhatsApp">
-          <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" fill="none">
-            <path d="M20.7 11.9a8.7 8.7 0 0 1-12.9 7.6L3 20.9l1.3-4.7A8.7 8.7 0 1 1 20.7 11.9Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
-            <path d="M8.6 7.1c.4-.2.7-.1.9.3l.9 2c.1.3-.2.7-.8 1.3.6 1.4 2 2.8 3.5 3.3l.9-1.1c.2-.2.4-.3.7-.1l2 1c.3.2.3.5.2.9-.3 1.4-1.6 2.1-2.9 1.8-3.6-.8-6.9-3.9-7.5-7-.2-1 .4-2 1.2-2.4Z" fill="currentColor" />
-          </svg>
-        </a>
-      )}
+      <a className="whatsapp-link" href={whatsappUrl(whatsappNumber, "Hi Rooted Spaces, I'd like to discuss my home.")}
+        target="_blank" rel="noreferrer" aria-label="Chat with Rooted Spaces on WhatsApp" title="Chat on WhatsApp">
+        <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" fill="none">
+          <path d="M20.7 11.9a8.7 8.7 0 0 1-12.9 7.6L3 20.9l1.3-4.7A8.7 8.7 0 1 1 20.7 11.9Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+          <path d="M8.6 7.1c.4-.2.7-.1.9.3l.9 2c.1.3-.2.7-.8 1.3.6 1.4 2 2.8 3.5 3.3l.9-1.1c.2-.2.4-.3.7-.1l2 1c.3.2.3.5.2.9-.3 1.4-1.6 2.1-2.9 1.8-3.6-.8-6.9-3.9-7.5-7-.2-1 .4-2 1.2-2.4Z" fill="currentColor" />
+        </svg>
+      </a>
     </footer>
   )
 }

@@ -1,57 +1,18 @@
 'use client'
 
 import Link from 'next/link'
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { ArrowRight, Maximize2 } from 'lucide-react'
 import { Reveal } from '@/components/reveal'
 import { Lightbox, SiteShell } from '@/components/site-chrome'
-import type { WorkItem } from '@/lib/site-data'
-import { useSiteStore } from '@/lib/use-site-store'
+import { portfolio, type PortfolioPhoto } from '@/lib/portfolio'
 
-const portfolioCategories: Record<string, string> = {
-  Kitchen: 'Kitchens',
-  Wardrobe: 'Wardrobes',
-  Bedroom: 'Bedrooms & Study',
-  Living: 'Living & Pooja',
-  Villa: 'Full-home interiors',
-}
-
-export function ProjectsPage({ extraFolderImages = [] }: { extraFolderImages?: WorkItem[] }) {
-  const { workItems, projects } = useSiteStore()
+export function ProjectsPage() {
   const [filter, setFilter] = useState('All')
-  const [lightbox, setLightbox] = useState<WorkItem | null>(null)
-
-  const combinedItems = useMemo(() => {
-    const gallery: WorkItem[] = []
-    const seen = new Set<string>()
-    function add(item: WorkItem) {
-      if (!item.image || seen.has(item.image)) return
-      seen.add(item.image)
-      gallery.push({ ...item, category: portfolioCategories[item.category] ?? item.category })
-    }
-    const published = projects.filter(project => project.published)
-    for (const project of published.sort((a, b) => Number(!!b.featured) - Number(!!a.featured))) {
-      const caption = [project.location, project.area, project.designNote || project.scope].filter(Boolean).join(' · ')
-      add({ ...project, id: `project-${project.id}`, caption })
-      if (project.detailImage) {
-        add({ ...project, id: `detail-${project.id}`, title: `${project.title} · Detail`, image: project.detailImage, caption })
-      }
-    }
-    for (const item of workItems.filter(item => item.published)) add(item)
-    for (const item of extraFolderImages) add(item)
-    return gallery
-  }, [workItems, projects, extraFolderImages])
-
-  const categories = useMemo(
-    () => ['All', ...Array.from(new Set(combinedItems.map(item => item.category)))],
-    [combinedItems]
-  )
-
-  const visible = useMemo(
-    () =>
-      filter === 'All' ? combinedItems : combinedItems.filter(item => item.category === filter),
-    [combinedItems, filter]
-  )
+  const [lightbox, setLightbox] = useState<PortfolioPhoto | null>(null)
+  const visible = portfolio
+    .filter(group => filter === 'All' || group.category === filter)
+    .flatMap(group => group.photos.map(photo => ({ ...photo, category: group.category })))
 
   return (
     <SiteShell>
@@ -61,7 +22,7 @@ export function ProjectsPage({ extraFolderImages = [] }: { extraFolderImages?: W
           <label className="portfolio-select">
             <span>Category</span>
             <select value={filter} onChange={event => setFilter(event.target.value)}>
-              {categories.map(category => (
+              {['All', ...portfolio.map(group => group.category)].map(category => (
                 <option key={category} value={category}>{category === 'All' ? 'All projects' : category}</option>
               ))}
             </select>
@@ -73,7 +34,7 @@ export function ProjectsPage({ extraFolderImages = [] }: { extraFolderImages?: W
 
         <div className="work-masonry-grid">
           {visible.map((item, i) => (
-            <Reveal key={item.id} delay={Math.min((i % 6) * 55, 280)}>
+            <Reveal key={item.image} delay={Math.min((i % 6) * 55, 280)}>
               <button
                 type="button"
                 className="work-card"
