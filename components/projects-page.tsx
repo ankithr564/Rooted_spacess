@@ -5,20 +5,25 @@ import { useState } from 'react'
 import { ArrowRight, Maximize2 } from 'lucide-react'
 import { Reveal } from '@/components/reveal'
 import { Lightbox, SiteShell } from '@/components/site-chrome'
-import { portfolio, type PortfolioPhoto } from '@/lib/portfolio'
+import { portfolio } from '@/lib/portfolio'
 
 export function ProjectsPage() {
   const [filter, setFilter] = useState('All')
-  const [lightbox, setLightbox] = useState<PortfolioPhoto | null>(null)
+  const [photoIndex, setPhotoIndex] = useState<number | null>(null)
   const visible = portfolio
     .filter(group => filter === 'All' || group.category === filter)
     .flatMap(group => group.photos.map(photo => ({ ...photo, category: group.category })))
+  const photo = photoIndex === null ? null : visible[photoIndex]
+
+  function movePhoto(direction: number) {
+    setPhotoIndex(index => index === null ? null : (index + direction + visible.length) % visible.length)
+  }
 
   return (
     <SiteShell>
       <section className="our-work-section section-pad">
         <header className="archive-header">
-          <h1>Project Work</h1>
+          <h1>Our Project</h1>
           <label className="portfolio-select">
             <span>Category</span>
             <select value={filter} onChange={event => setFilter(event.target.value)}>
@@ -38,7 +43,7 @@ export function ProjectsPage() {
               <button
                 type="button"
                 className="work-card"
-                onClick={() => setLightbox(item)}
+                onClick={() => setPhotoIndex(i)}
               >
                 <div className="work-card-media">
                   <img src={item.image} alt={item.title} loading="lazy" />
@@ -66,12 +71,13 @@ export function ProjectsPage() {
         </Reveal>
       </section>
 
-      {lightbox && (
+      {photo && photoIndex !== null && (
         <Lightbox
-          image={lightbox.image}
-          title={lightbox.title}
-          caption={lightbox.category}
-          onClose={() => setLightbox(null)}
+          image={photo.image}
+          title={photo.title}
+          caption={`${photo.category} · ${photoIndex + 1} / ${visible.length}`}
+          onMove={movePhoto}
+          onClose={() => setPhotoIndex(null)}
         />
       )}
     </SiteShell>

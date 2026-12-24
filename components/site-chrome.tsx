@@ -2,8 +2,8 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useEffect, useState } from 'react'
-import { ArrowUpRight, Menu, X } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { ArrowUpRight, ChevronLeft, ChevronRight, Menu, X } from 'lucide-react'
 import { number as whatsappNumber } from '@/public/settings/whatsapp.json'
 import { whatsappUrl } from '@/lib/whatsapp'
 import { initialSiteContent as content } from '@/lib/site-data'
@@ -12,7 +12,7 @@ const NAV_LINKS = [
   { label: 'Home', href: '/' },
   { label: 'About', href: '/about' },
   { label: 'Services', href: '/services' },
-  { label: 'Project Work', href: '/projects' },
+  { label: 'Our Project', href: '/projects' },
   { label: 'Contact', href: '/contact' },
 ]
 
@@ -140,7 +140,7 @@ export function SiteFooter() {
           <span className="footer-label">EXPLORE</span>
           <Link href="/about">About the studio</Link>
           <Link href="/services">Services</Link>
-          <Link href="/projects">Project Work</Link>
+          <Link href="/projects">Our Project</Link>
           <Link href="/#process">Our process</Link>
         </div>
         <div>
@@ -191,31 +191,47 @@ export function Lightbox({
   image,
   title,
   caption,
+  onMove,
   onClose,
 }: {
   image: string
   title: string
   caption: string
+  onMove: (direction: number) => void
   onClose: () => void
 }) {
+  const dialogRef = useRef<HTMLDialogElement>(null)
+
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [onClose])
+    const dialog = dialogRef.current
+    dialog?.showModal()
+    return () => dialog?.close()
+  }, [])
 
   return (
-    <div className="lightbox" role="dialog" aria-modal="true" aria-label={title} onClick={onClose}>
+    <dialog className="lightbox" ref={dialogRef} aria-label="Project photos"
+      onCancel={onClose}
+      onClick={event => { if (event.target === event.currentTarget) onClose() }}
+      onKeyDown={event => {
+        if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+          event.preventDefault()
+          onMove(event.key === 'ArrowLeft' ? -1 : 1)
+        }
+      }}>
       <button className="lightbox-close" type="button" onClick={onClose} aria-label="Close image">
         <X />
       </button>
-      <img src={image} alt={title} onClick={e => e.stopPropagation()} />
-      <div className="lightbox-caption">
+      <button className="lightbox-arrow previous" type="button" onClick={() => onMove(-1)} aria-label="Previous photo">
+        <ChevronLeft />
+      </button>
+      <img src={image} alt={title} />
+      <button className="lightbox-arrow next" type="button" onClick={() => onMove(1)} aria-label="Next photo">
+        <ChevronRight />
+      </button>
+      <div className="lightbox-caption" aria-live="polite" aria-atomic="true">
         <b>{title}</b>
         <span>{caption}</span>
       </div>
-    </div>
+    </dialog>
   )
 }

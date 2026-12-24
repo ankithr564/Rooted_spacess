@@ -2,17 +2,26 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import Link from 'next/link'
-import { ArrowDown, ArrowRight, Check, MoveUpRight } from 'lucide-react'
+import { ArrowDown, ArrowRight, MoveUpRight } from 'lucide-react'
 import { Reveal } from '@/components/reveal'
 import { Eyebrow, SiteShell } from '@/components/site-chrome'
 import { initialSiteContent as content } from '@/lib/site-data'
 
 const heroImages = [
-  '/catalogue/green-living-plants.jpg',
-  '/catalogue/service-modular-kitchen.jpg',
-  '/catalogue/feature-master-bedroom.jpg',
-  '/catalogue/living-marble-feature-wall.jpg',
-  '/catalogue/walk-in-wardrobe-island.jpg',
+  { src: '/hero/courtyard-living.webp', focalPoint: '78%' },
+  { src: '/hero/olive-kitchen.webp', focalPoint: '66%' },
+  { src: '/hero/balcony-bedroom.webp', focalPoint: '77%' },
+  { src: '/hero/verandah-dining.webp', focalPoint: '69%' },
+  { src: '/hero/window-library.webp', focalPoint: '72%' },
+]
+
+const studioBenefits = [
+  ['🛡️', '10-year warranty'],
+  ['🧾', 'No hidden costs'],
+  ['📐', 'Tailored design solutions'],
+  ['💎', 'Premium quality materials'],
+  ['🛋️', 'Functional and elegant spaces'],
+  ['🗓️', 'On-time project delivery'],
 ]
 
 function useAutoAdvance(element: React.RefObject<HTMLElement | null>, paused: boolean, ms: number, advance: () => void) {
@@ -47,7 +56,7 @@ export function HomePage() {
   const hero = useRef<HTMLElement>(null)
   const process = useRef<HTMLElement>(null)
   const [slide, setSlide] = useState(0)
-  useAutoAdvance(hero, false, 2500, () => setSlide(i => (i + 1) % heroImages.length))
+  useAutoAdvance(hero, false, 5000, () => setSlide(i => (i + 1) % heroImages.length))
   useAutoAdvance(process, !content.processSteps.length, 1200, () => {
     setOpenStep(id => {
       const index = content.processSteps.findIndex(step => step.id === id)
@@ -71,9 +80,9 @@ export function HomePage() {
       {/* Hero */}
       <section className="hero" ref={hero}>
         <div className="hero-slides" aria-hidden="true">
-          {heroImages.map((image, i) => (
-            <div key={image} className={`hero-slide ${i === slide ? 'current' : i === (slide + heroImages.length - 1) % heroImages.length ? 'previous' : ''}`}
-              style={{ backgroundImage: `url(${image})` }} />
+          {heroImages.map(({ src, focalPoint }, i) => (
+            <div key={src} className={`hero-slide ${i === slide ? 'current' : ''}`}
+              style={{ backgroundImage: `url("${src}")`, '--mobile-focus': focalPoint } as CSSProperties} />
           ))}
         </div>
         <div className="hero-shade" />
@@ -122,8 +131,8 @@ export function HomePage() {
           <p>We bring architectural design, engineering and practical planning together. One team takes your home from the first concept through to the final installation.</p>
         </Reveal>
         <ul>
-          {['10-year warranty', 'No hidden costs', 'Tailored design solutions', 'Premium quality materials', 'Functional and elegant spaces', 'On-time project delivery'].map(reason => (
-            <li key={reason}><Check size={18} aria-hidden="true" />{reason}</li>
+          {studioBenefits.map(([emoji, reason]) => (
+            <li key={reason}><span className="benefit-emoji" aria-hidden="true">{emoji}</span>{reason}</li>
           ))}
         </ul>
       </section>

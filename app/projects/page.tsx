@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { ProjectsPage } from '@/components/projects-page'
 
 export const metadata: Metadata = {
-  title: 'Project Work | Rooted Spaces',
+  title: 'Our Project | Rooted Spaces',
   description:
     'Browse the Rooted Spaces gallery of completed kitchens, wardrobes, living rooms, pooja mandirs, study units and factory work.',
 }
