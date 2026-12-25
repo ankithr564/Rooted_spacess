@@ -12,13 +12,13 @@ const NAV_LINKS = [
   { label: 'Home', href: '/' },
   { label: 'About', href: '/about' },
   { label: 'Services', href: '/services' },
-  { label: 'Our Project', href: '/projects' },
+  { label: 'Our Projects', href: '/projects' },
   { label: 'Contact', href: '/contact' },
 ]
 
-export function Brand({ light = false }: { light?: boolean }) {
+export function Brand({ light = false, onClick }: { light?: boolean; onClick?: () => void }) {
   return (
-    <Link href="/" className={`brand ${light ? 'brand-light' : ''}`} aria-label="Rooted Spaces home">
+    <a href="/#top" onClick={onClick} className={`brand ${light ? 'brand-light' : ''}`} aria-label="Rooted Spaces home">
       <svg className="brand-mark" viewBox="67 44 25 31" fill="none" aria-hidden="true">
         <path d="M69.84 68.52V57.24C69.84 51.72 74.28 47.28 79.68 47.28C85.20 47.28 89.52 51.72 89.52 57.24V68.52" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round"/>
         <line x1="79.68" y1="68.52" x2="79.68" y2="57.2" stroke="currentColor" strokeWidth="1.95" strokeLinecap="round"/>
@@ -30,7 +30,7 @@ export function Brand({ light = false }: { light?: boolean }) {
         <b>ROOTED SPACES</b>
         <small>INTERIORS THAT GROW WITH YOU</small>
       </span>
-    </Link>
+    </a>
   )
 }
 
@@ -56,7 +56,7 @@ export function SiteHeader() {
   return (
     <header className={`site-header ${solidHeader ? 'is-scrolled' : ''} ${isHeroOverlay ? '' : 'inner-header'}`}>
       <div className="nav-inner">
-        <Brand light={!solidHeader} />
+        <Brand light={!solidHeader} onClick={() => setOpen(false)} />
         <nav className={open ? 'nav-open' : ''} aria-label="Main navigation">
           {NAV_LINKS.map(link => {
             const active = link.href === '/' ? pathname === '/' : pathname.startsWith(link.href)
@@ -140,7 +140,7 @@ export function SiteFooter() {
           <span className="footer-label">EXPLORE</span>
           <Link href="/about">About the studio</Link>
           <Link href="/services">Services</Link>
-          <Link href="/projects">Our Project</Link>
+          <Link href="/projects">Our Projects</Link>
           <Link href="/#process">Our process</Link>
         </div>
         <div>

@@ -78,7 +78,7 @@ export function HomePage() {
   return (
     <SiteShell>
       {/* Hero */}
-      <section className="hero" ref={hero}>
+      <section id="top" className="hero" ref={hero}>
         <div className="hero-slides" aria-hidden="true">
           {heroImages.map(({ src, focalPoint }, i) => (
             <div key={src} className={`hero-slide ${i === slide ? 'current' : ''}`}

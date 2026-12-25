@@ -23,7 +23,7 @@ export function ProjectsPage() {
     <SiteShell>
       <section className="our-work-section section-pad">
         <header className="archive-header">
-          <h1>Our Project</h1>
+          <h1>Our Projects</h1>
           <label className="portfolio-select">
             <span>Category</span>
             <select value={filter} onChange={event => setFilter(event.target.value)}>
